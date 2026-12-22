@@ -1,0 +1,135 @@
+{
+  "config_sha256": "cd0772affda783a286b363a9e29bf1dee5d95c9bb47fbc42ed3826314a5b85cf",
+  "created_at_utc": "2026-12-19T18:31:38.870347+00:00",
+  "data_manifest_sha256": "d92bb7d287165c4ab72cdb5de4d7272e9da657e93e062570453c5e47d893aee0",
+  "git_commit": "unavailable_not_a_git_repository",
+  "run_id": "popularity_baseline",
+  "splits": {
+    "test": {
+      "catalog_size": 21585,
+      "cold_target_rate": 0.008558462926596233,
+      "confidence_intervals_95": {
+        "mrr@10": {
+          "high": 0.010773667356651277,
+          "low": 0.009652039298372429
+        },
+        "ndcg@10": {
+          "high": 0.014589476935410807,
+          "low": 0.01328341162750761
+        },
+        "recall@10": {
+          "high": 0.027533371370946337,
+          "low": 0.025290589671461174
+        },
+        "recall@100": {
+          "high": 0.10607252799745236,
+          "low": 0.10173292288095112
+        },
+        "recall@20": {
+          "high": 0.042553473807122766,
+          "low": 0.03978026644021018
+        },
+        "recall@50": {
+          "high": 0.07467756488509103,
+          "low": 0.0710282760999947
+        }
+      },
+      "evaluation_mode": "full_catalog",
+      "metrics": {
+        "coverage@10": 0.0008339124391938846,
+        "mrr@10": 0.010201425589077518,
+        "mrr@100": 0.01264281888582762,
+        "mrr@20": 0.011245822987765766,
+        "mrr@50": 0.012205187949445428,
+        "ndcg@10": 0.013929277868075886,
+        "ndcg@100": 0.028913397655292973,
+        "ndcg@20": 0.017691399105854818,
+        "ndcg@50": 0.02388478973210307,
+        "p50_latency_ms": 0.1305999467149377,
+        "p95_latency_ms": 0.16569998115301132,
+        "popularity_bias_ratio": 8.973816930556758,
+        "recall@10": 0.02641844912690409,
+        "recall@100": 0.10398864179183695,
+        "recall@100_given_available": 0.10488630736492727,
+        "recall@10_given_available": 0.02664650222834888,
+        "recall@20": 0.041213311395361184,
+        "recall@20_given_available": 0.04156907881529464,
+        "recall@50": 0.07287298975638236,
+        "recall@50_given_available": 0.0735020543636826,
+        "recommended_mean_popularity": 1010.6242755161616,
+        "target_mean_popularity": 112.6192213789077
+      },
+      "model": "popularity",
+      "num_users": 75364,
+      "source_item_counts": {
+        "popularity": 7536400
+      },
+      "split": "test",
+      "target_catalog_availability": 0.9914415370734038,
+      "users_with_fewer_than_max_k": 0
+    },
+    "validation": {
+      "catalog_size": 21585,
+      "cold_target_rate": 0.004259328061143264,
+      "confidence_intervals_95": {
+        "mrr@10": {
+          "high": 0.010852932787369323,
+          "low": 0.00973541257014633
+        },
+        "ndcg@10": {
+          "high": 0.014906790052233629,
+          "low": 0.013614322750824975
+        },
+        "recall@10": {
+          "high": 0.028634692956849422,
+          "low": 0.02635210445305451
+        },
+        "recall@100": {
+          "high": 0.11306459317445995,
+          "low": 0.10855249190594979
+        },
+        "recall@20": {
+          "high": 0.044888806326628096,
+          "low": 0.04199584682341702
+        },
+        "recall@50": {
+          "high": 0.07835339153972719,
+          "low": 0.07446493020540311
+        }
+      },
+      "evaluation_mode": "full_catalog",
+      "metrics": {
+        "coverage@10": 0.0008339124391938846,
+        "mrr@10": 0.010272961996928346,
+        "mrr@100": 0.012864266719058241,
+        "mrr@20": 0.011376324060703715,
+        "mrr@50": 0.012378752275050713,
+        "ndcg@10": 0.01423185364416508,
+        "ndcg@100": 0.030284057163611988,
+        "ndcg@20": 0.018255288631658994,
+        "ndcg@50": 0.024710858293345954,
+        "p50_latency_ms": 0.1338999718427658,
+        "p95_latency_ms": 0.16930000856518745,
+        "popularity_bias_ratio": 8.347900471637784,
+        "recall@10": 0.027479963908497426,
+        "recall@100": 0.11083541213311396,
+        "recall@100_given_available": 0.11130951587756353,
+        "recall@10_given_available": 0.027597510760497317,
+        "recall@20": 0.04340268563239743,
+        "recall@20_given_available": 0.04358834268352811,
+        "recall@50": 0.07636271960087045,
+        "recall@50_given_available": 0.07668936476420186,
+        "recommended_mean_popularity": 1011.5789156626506,
+        "target_mean_popularity": 121.17764449869965
+      },
+      "model": "popularity",
+      "num_users": 75364,
+      "source_item_counts": {
+        "popularity": 7536400
+      },
+      "split": "validation",
+      "target_catalog_availability": 0.9957406719388567,
+      "users_with_fewer_than_max_k": 0
+    }
+  }
+}

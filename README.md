@@ -1,152 +1,494 @@
-# Leakage-Aware Two-Stage Recommendation System
+# Real-Time Recommendation Engine
 
-English | [中文](.github/README_ZH.md)
+### A Leakage-Aware Two-Stage Recommendation System
 
-[![CI](https://github.com/cez0729/two-stage-recommendation-system/actions/workflows/ci.yml/badge.svg)](https://github.com/cez0729/two-stage-recommendation-system/actions/workflows/ci.yml)
-[Runtime release](https://github.com/cez0729/two-stage-recommendation-system/releases/tag/recsys_phase6_content_v1)
+A machine learning recommendation system built using neural retrieval, collaborative filtering, vector similarity search, and learning-to-rank techniques.
 
-This project was originally developed in Java and subsequently reimplemented in Python. The current repository contains the Python implementation.
-An end-to-end recommendation research prototype built on 197,597 temporally
-split Amazon Video Games interactions. It combines collaborative, neural, and
-content retrieval with LambdaRank, then serves the frozen pipeline through a
-versioned FastAPI/Redis/Docker stack.
+The project implements a two-stage recommendation architecture on the **Amazon Reviews 2023 Video Games 5-core dataset**, combining multiple candidate retrieval strategies with a LightGBM LambdaRank model to generate personalized recommendations.
 
-The project focuses on reproducible offline evaluation, leakage-aware feature construction, cold-start retrieval, and consistency between offline ranking and online serving.
+The primary focus is on building a reproducible, leakage-aware recommendation pipeline and evaluating its performance on an unseen chronological test set.
 
-## Highlights
+---
 
-| Result | Evidence |
-| --- | ---: |
-| Evaluated users / items | 19,621 / 14,391 |
-| Four-channel test Candidate Recall@200 | 24.20% |
-| Matched three-channel baseline (content ablation) | 20.65% |
-| Strict-cold test Recall@100 | Content 14.29%, Two-Tower 0% |
-| Strict-cold test users | 721 |
-| Content-aware validation NDCG@10| LambdaRank 3.85%, RRF order 3.19% |
-| Offline/serving Top-10 parity | 20/20 users |
-| Automated checks | Unit/API tests, Ruff, and Docker build in CI |
+## Key Results
 
-The fixed candidate budget remains 200. The content gain therefore comes from
-better candidate composition rather than retrieving more items. The strict-cold
-comparison is supported by a 95% bootstrap interval and an exact McNemar test.
+**Final held-out test performance**
 
-## Questions investigated
+| Metric | Retrieval Only | LambdaRank | Improvement |
+|---|---:|---:|---:|
+| Recall@5 | 3.83% | 6.55% | +71.2% |
+| Recall@10 | 6.14% | **9.56%** | **+55.7%** |
+| Recall@20 | 9.51% | **13.10%** | +37.8% |
+| NDCG@10 | 0.0325 | **0.0542** | **+66.5%** |
+| MRR@10 | 0.0238 | **0.0416** | +74.4% |
 
-- Why did the first Two-Tower model retrieve fewer relevant items than Popularity?
-- Can item metadata recover targets with no retrieval-training interactions?
-- Do retrieval gains hold at the same final candidate budget and under global time cutoffs?
-- Does the deployed ranking path reproduce offline recommendations?
+**Additional project statistics**
 
-See the [research notes and evidence map](https://github.com/cez0729/two-stage-recommendation-system/blob/d214f59f74b688f7f5e490c6a125dc8e18847044/reports/research_notes_en.md) for the
-failed baseline, controlled comparisons, method references, and limitations.
+- 645,754 cleaned user-item rating interactions.
+- 75,369 users.
+- 21,780 unique games.
+- 26.93% Candidate Recall@200 on the final test set.
+- 64-dimensional Two-Tower item embeddings.
+- 16 ranking features.
+- LightGBM LambdaRank with best validation iteration of 111.
 
-## Extension evidence
+*All final ranking metrics above are from the held-out test evaluation. Improvements are relative to the original fused retrieval ordering.*
 
-The [extension study](https://github.com/cez0729/two-stage-recommendation-system/blob/d214f59f74b688f7f5e490c6a125dc8e18847044/reports/extension_study_en.md) adds a second category,
-an ordered-history encoder comparison, and serving/index scaling measurements.
+---
 
-| New experiment | Result and boundary |
-| --- | --- |
-| Musical Instruments, 9,249 test users | Matched Candidate Recall@200: 17.29% → 19.68%; paired 95% gain interval +1.92 to +2.87 points |
-| Fresh mean vs GRU history encoder | Video Games Recall@100: 9.39% → 10.19%; coverage@10 falls from 73.40% to 48.67%; one seed |
-| 1 vs 4 serving processes, concurrency 20 | Median 19.04 → 35.11 QPS; 3,600/3,600 requests succeed; summed RSS increases about 4x |
+## 1. Problem Statement
 
-## Architecture
+Large recommendation platforms must identify relevant items from extensive product catalogues while accounting for individual user preferences.
+
+A recommendation system must solve two related problems:
+
+1. Retrieve a manageable set of potentially relevant items from a large catalogue.
+2. Rank those candidates according to their relevance to each user.
+
+Using a single recommendation algorithm may limit retrieval quality or ranking effectiveness.
+
+This project explores a multi-channel retrieval approach followed by a machine learning-based ranking stage.
+
+---
+
+## 2. System Architecture
+
+The project follows a two-stage recommendation architecture.
 
 ```mermaid
-flowchart LR
-    U[User history] --> TT[Two-Tower + FAISS]
-    U --> CF[ItemCF]
-    U --> POP[Popularity]
-    U --> CT[TF-IDF content]
-    TT --> RRF[RRF fusion and deduplication]
-    CF --> RRF
-    POP --> RRF
-    CT --> RRF
-    RRF --> C[200 candidates]
-    C --> F[Model-declared 16 or 18 features]
-    F --> L[LightGBM LambdaRank]
-    L --> API[FastAPI Top-K API]
-    API --> REDIS[Redis cache]
-    API --> OBS[Prometheus and Grafana]
-    API --> FB[SQLite feedback log]
+flowchart TD
+    A[User Interaction History]
+
+    A --> B[Two-Tower Neural Retrieval]
+    A --> C[Item Collaborative Filtering]
+    A --> D[Popularity Retrieval]
+
+    B --> E[FAISS Similarity Search]
+
+    E --> F[Candidate Fusion]
+    C --> F
+    D --> F
+
+    F --> G[Reciprocal Rank Fusion]
+    G --> H[Candidate Pool - Top 200]
+
+    H --> I[Feature Engineering]
+    I --> J[LightGBM LambdaRank]
+
+    J --> K[Final Ranked Recommendations]
 ```
 
-The Content-aware serving version is `recsys_phase6_content_v1`. The original
-`recsys_baseline_v1` remains an immutable rollback snapshot.
+### Stage 1: Candidate Retrieval
 
-The frozen three-channel baseline uses 16 ranking features; the content-aware
-ranker adds `content_score` and `content_rank` for a total of 18.
+Multiple retrieval methods identify potentially relevant games:
 
-## Research Design
+- Two-Tower Neural Network
+- Item-based Collaborative Filtering
+- Popularity-Based Retrieval
+- FAISS vector similarity search
 
-- Per-user temporal splits separate retrieval training, rank training,
-  validation, and test interactions.
-- Retrieval metrics use the complete training catalog rather than sampled
-  negatives.
-- TF-IDF vocabulary is fitted only on retrieval-training catalog items, while
-  the searchable matrix includes metadata-visible cold items.
-- A second evaluation uses pre-registered global cutoffs at 2016-01-01 and
-  2017-01-01.
-- A controlled three-seed ablation isolates logQ sampling correction. It
-  improves accuracy consistently but reduces catalog coverage and increases
-  popularity bias; both sides of the trade-off are reported.
-- Offline and serving code paths are checked for exact Top-10 parity.
+Their results are combined using Reciprocal Rank Fusion (RRF).
 
-## Repository Guide
+### Stage 2: Candidate Ranking
 
-| Path | Purpose |
-| --- | --- |
-| `src/recsys/data` | Downloading, cleaning, metadata audit, temporal splits |
-| `src/recsys/retrieval` | Popularity, ItemCF, Two-Tower, FAISS, TF-IDF content |
-| `src/recsys/ranking` | Candidate fusion, feature generation, LambdaRank |
-| `src/recsys/serving` | API, cache, feedback, metrics, version resolution |
-| `configs` | Reproducible experiment and serving configuration |
-| `tests` | Unit, smoke, API, and leakage checks |
-| [results](results/README.md) | Experiment guide, research archive, and metrics |
-| `deploy/monitoring` | Prometheus and Grafana configuration |
-| [deploy](deploy/README.md) | Docker, API serving, and Ubuntu VM deployment |
+The retrieved candidates are transformed into user-item feature representations.
 
-## Data
+A LightGBM LambdaRank model learns to reorder candidates and improve the relevance of the final recommendation list.
 
-The formal experiment uses the public UCSD McAuley Lab Amazon Reviews 2018
-Video Games 5-core dataset:
+---
 
-- [Interactions](https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/categoryFilesSmall/Video_Games_5.json.gz)
-- [Product metadata](https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/metaFiles2/meta_Video_Games.json.gz)
+## 3. Dataset
 
-Ratings of at least 3 are treated as positive implicit-feedback proxies. They
-are not impressions, clicks, or purchases.
+**Amazon Reviews 2023 – Video Games (5-core)**
 
-## Engineering Validation
+Source: [Amazon Reviews 2023 Dataset](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023)
 
-- `recsys_phase6_content_v1` contains checksumed Two-Tower, FAISS, TF-IDF, and
-  LambdaRank artifacts.
-- The Content-aware Docker stack was validated on an AWS Ubuntu host at port 8001
-  while the baseline remained healthy at port 8000.
-- Known-user, unknown-user fallback, invalid-parameter, metrics, Redis, and
-  health paths were exercised successfully.
-- A local one-process load test saturated around 11-15 QPS; P95 latency rose to
-  8.30 seconds at concurrency 50. This is reported as a limitation, not an SLA.
-- A candidate-budget sweep measured sequential mean latency of 22.30/22.56/22.91/25.14 ms
-  at budgets 50/100/200/400. At the current catalog size, the 200-candidate budget is a
-  reasonable accuracy/latency operating point; the sweep is host-specific, not a capacity claim.
+The project uses the rating-only Video Games review dataset and corresponding product metadata.
 
-## Findings and Next Experiments
+| Dataset characteristic | Value |
+|---|---:|
+| Cleaned interactions | 645,754 |
+| Users | 75,369 |
+| Unique games | 21,780 |
+| Minimum rating threshold | 3.0 |
+| Minimum user interactions | 5 |
+| Minimum item interactions | 5 |
 
-**Which new items does text search miss?** TF-IDF retrieved the held-out item
-in only one out of seven [strict cold-start cases](results/video_games_2018/phase6/content_experiment.json).
-I plan to group these cases by how much product text is available, then compare
-TF-IDF with sentence embeddings at the same retrieval budget.
+### Data preprocessing
 
-**Can the GRU retain its recall gain while covering more of the catalog?**
-In the [Video Games comparison](results/video_games_2018/sequence/paired_comparison.json),
-the GRU improved Recall@100, but its top ten recommendations across users
-covered less than half the catalog. I'll repeat the comparison across several
-random seeds and test whether blending GRU and mean-pooling scores restores
-coverage without sacrificing recall.
+The preprocessing pipeline includes:
 
-See [the full Chinese research report](https://github.com/cez0729/two-stage-recommendation-system/blob/d214f59f74b688f7f5e490c6a125dc8e18847044/reports/final_research_report_zh.md) and
-[the serving guide](deploy/serving.md) for implementation and evaluation detail.
-For a candid comparison with stronger research and industry recommender
-projects, see the [reviewer audit](https://github.com/cez0729/two-stage-recommendation-system/blob/d214f59f74b688f7f5e490c6a125dc8e18847044/reports/reviewer_audit_en.md).
+- Review and product metadata ingestion.
+- Timestamp normalization.
+- Interaction cleaning and deduplication.
+- User and item filtering.
+- Chronological data splitting.
+
+Ratings of at least 3 are used as positive implicit-feedback proxies.
+
+These interactions represent ratings/reviews, not verified purchases or clicks.
+
+### Leakage-Aware Data Splitting
+
+The cleaned interactions are divided chronologically.
+
+| Split | Interactions |
+|---|---:|
+| Retrieval training | 419,620 |
+| Ranking training | 75,364 |
+| Validation | 75,364 |
+| Test | 75,364 |
+
+The retrieval models are trained using the retrieval training split.
+
+The ranking model is trained using ranking training data, with validation used for model selection and early stopping.
+
+The final test set is reserved for held-out evaluation.
+
+User histories are constructed using only interactions available before the corresponding prediction period.
+
+---
+
+## 4. Retrieval Models
+
+### 4.1 Two-Tower Neural Network
+
+A neural retrieval model implemented using PyTorch.
+
+The architecture contains:
+
+- User Tower: Learns user embeddings.
+- Item Tower: Learns item embeddings.
+- Shared embedding space: Represents users and items using 64-dimensional vectors.
+- Dot-product similarity: Measures user-item affinity.
+
+The model uses a LogQ-corrected sampled-softmax training objective to account for the negative sampling distribution.
+
+**Validation results**
+
+| Metric | Score |
+|---|---:|
+| Recall@10 | 4.09% |
+| Recall@20 | 6.35% |
+| Recall@50 | 11.09% |
+| Recall@100 | 16.67% |
+| NDCG@10 | 0.0211 |
+| MRR@10 | 0.0151 |
+
+### 4.2 Item Collaborative Filtering
+
+An item-based collaborative filtering model learns relationships between games from historical user interactions.
+
+The implementation uses:
+
+- User interaction histories.
+- Item co-occurrence statistics.
+- Logarithmic history-length weighting.
+- Item similarity normalization.
+- Recency-weighted recommendation scores.
+
+**Validation Recall@100: 20.51%**
+
+### 4.3 Popularity-Based Retrieval
+
+A baseline recommendation strategy that ranks games according to their historical interaction counts.
+
+Previously seen games are excluded from recommendations.
+
+**Validation Recall@100: 11.08%**
+
+### 4.4 FAISS Vector Search
+
+FAISS is used to retrieve nearest items efficiently from learned item embeddings.
+
+Implementation details:
+
+- Index: `IndexFlatIP`
+- Similarity: Inner product
+- Embedding dimension: 64
+- Indexed items: 21,585
+
+**Benchmark results**
+
+| Measurement | Result |
+|---|---:|
+| Index build time | 7.95 ms |
+| Index size | 5.27 MiB |
+| Single-query p50 | 0.392 ms |
+| Single-query p95 | 1.566 ms |
+| Batch-128 p95 | 15.35 ms |
+| Exact top-100 row match | 100% |
+| Reload consistency | Identical |
+
+The benchmark compares FAISS results against exact NumPy dot-product search. These are local offline benchmark measurements, not end-to-end API latency.
+
+### 4.5 Reciprocal Rank Fusion
+
+Retrieval outputs are combined using Reciprocal Rank Fusion.
+
+The fusion score is calculated as:
+
+\[
+RRF(d)=\sum_{r}\frac{1}{k+rank_r(d)}
+\]
+
+Where:
+
+- \(d\) is a candidate item.
+- \(r\) represents a retrieval source.
+- \(rank_r(d)\) is the candidate's rank in that source.
+- \(k=60\) is the RRF constant.
+
+This combines rankings from different retrieval methods without requiring their raw scores to have the same scale.
+
+---
+
+## 5. Learning-to-Rank with LightGBM LambdaRank
+
+After candidate generation and fusion, the system constructs a ranking dataset.
+
+Each user is represented as a query containing up to 200 candidate games.
+
+The ranking model learns which candidates should appear closer to the top of the recommendation list.
+
+### Feature Engineering
+
+The ranking pipeline uses 16 features across multiple categories.
+
+| Feature category | Examples |
+|---|---|
+| Two-Tower | Similarity score, retrieval rank |
+| ItemCF | Collaborative filtering score, rank |
+| Popularity | Popularity score, rank |
+| Candidate fusion | Source count, RRF score, best source rank |
+| User statistics | History length, mean rating, rating standard deviation |
+| Temporal | Days since last interaction |
+| Item statistics | Log popularity, mean rating, rating standard deviation |
+
+### Model Configuration
+
+| Parameter | Value |
+|---|---:|
+| Model | LightGBM LGBMRanker |
+| Objective | LambdaRank |
+| Evaluation metric | NDCG |
+| Maximum estimators | 500 |
+| Learning rate | 0.05 |
+| Number of leaves | 31 |
+| Early stopping rounds | 30 |
+| Best validation iteration | 111 |
+
+### Validation Performance
+
+| Metric | Retrieval | LambdaRank |
+|---|---:|---:|
+| Recall@5 | 4.08% | **7.40%** |
+| Recall@10 | 6.64% | **10.78%** |
+| Recall@20 | 10.72% | **14.91%** |
+| NDCG@10 | 0.0346 | **0.0612** |
+| MRR@10 | 0.0251 | **0.0470** |
+
+LambdaRank improves the ordering of candidates while preserving candidate recall.
+
+---
+
+## 6. Final Held-Out Test Evaluation
+
+The final evaluation uses a frozen ranking model and an unseen chronological test set.
+
+| Metric | Retrieval | LambdaRank |
+|---|---:|---:|
+| Candidate Recall@200 | 26.93% | 26.93% |
+| Recall@5 | 3.83% | 6.55% |
+| Recall@10 | 6.14% | **9.56%** |
+| Recall@20 | 9.51% | **13.10%** |
+| NDCG@5 | 0.0251 | **0.0445** |
+| NDCG@10 | 0.0325 | **0.0542** |
+| NDCG@20 | 0.0410 | **0.0631** |
+| MRR@10 | 0.0238 | **0.0416** |
+
+### Key Observations
+
+1. LambdaRank improves Recall@10 by approximately 55.7%.
+2. NDCG@10 improves by approximately 66.5%.
+3. Candidate Recall@200 remains unchanged because the ranking model reorders retrieved candidates rather than generating new ones.
+4. The retrieval stage remains an important bottleneck: only 26.93% of eligible test targets enter the candidate pool.
+
+These results represent offline recommendation quality, not live user engagement or production performance.
+
+---
+
+## 7. Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| Deep Learning | PyTorch |
+| Machine Learning | LightGBM, NumPy, Pandas |
+| Recommendation | Two-Tower, ItemCF, Popularity |
+| Vector Search | FAISS |
+| Ranking | LightGBM LambdaRank |
+| Data Processing | PyArrow, Parquet |
+| Environment | uv |
+| Testing | Pytest |
+
+---
+
+## 8. Repository Structure
+
+```text
+two-stage-recommendation-system/
+│
+├── configs/
+│   ├── data.yaml
+│   ├── faiss_2023.yaml
+│   ├── itemcf_2023.yaml
+│   ├── popularity_2023.yaml
+│   ├── ranker_2023.yaml
+│   └── two_tower_v3_logq_2023.yaml
+│
+├── data/
+│   ├── raw/
+│   ├── interim/
+│   └── processed/
+│
+├── models/
+│
+├── artifacts/
+│
+├── results/
+│   └── video_games_2023/
+│       ├── baselines/
+│       ├── tuning/
+│       ├── final_test_metrics.json
+│       ├── ranking_validation_metrics.json
+│       ├── faiss_benchmark.json
+│       └── ranker_feature_importance.csv
+│
+├── scripts/
+│   └── convert_csv_to_jsonl.py
+│
+├── src/
+│   └── recsys/
+│       ├── data/
+│       ├── retrieval/
+│       ├── ranking/
+│       └── serving/
+│
+├── tests/
+├── pyproject.toml
+├── uv.lock
+└── README.md
+```
+
+---
+
+## 9. Installation and Execution
+
+### Prerequisites
+
+- Python version supported by `pyproject.toml`.
+- [uv](https://docs.astral.sh/uv/)
+
+### Install dependencies
+
+```bash
+uv sync
+```
+
+### Data preparation
+
+Download the Amazon Reviews 2023 Video Games review and metadata files using the dataset URLs in `configs/data.yaml`.
+
+Place the files in the configured raw-data directory.
+
+Run:
+
+```bash
+uv run python -m recsys.data.clean --config configs/data.yaml
+```
+
+```bash
+uv run python -m recsys.data.split --config configs/data.yaml
+```
+
+### Train retrieval models
+
+```bash
+uv run python -m recsys.retrieval.popularity --config configs/popularity_2023.yaml
+```
+
+```bash
+uv run python -m recsys.retrieval.itemcf --config configs/itemcf_2023.yaml
+```
+
+```bash
+uv run python -m recsys.retrieval.train --config configs/two_tower_v3_logq_2023.yaml
+```
+
+### Build FAISS index
+
+```bash
+uv run python -m recsys.retrieval.faiss_index --config configs/faiss_2023.yaml
+```
+
+### Train ranking model
+
+```bash
+uv run python -m recsys.ranking.pipeline --config configs/ranker_2023.yaml
+```
+
+### Evaluate final test performance
+
+```bash
+uv run python -m recsys.ranking.evaluate --config configs/ranker_2023.yaml
+```
+
+The final evaluation metrics are saved to:
+
+```text
+results/video_games_2023/final_test_metrics.json
+```
+
+---
+
+## 10. Reproducibility and Evaluation
+
+The project uses a fixed random seed (`42`) for reproducible experiment setup.
+
+Important evaluation practices include:
+
+- Chronological rather than random interaction splitting.
+- Retrieval models trained on retrieval training data.
+- Ranking model trained separately on ranking training data.
+- Validation used for model selection and early stopping.
+- Held-out test data reserved for final evaluation.
+- Candidate generation and feature construction use only historically available user interactions.
+
+The reported benchmark metrics are based on offline experiments. Results can vary across hardware, library versions and execution environments.
+
+---
+
+## 11. Future Improvements
+
+- Improve candidate retrieval recall.
+- Explore sequential recommendation architectures.
+- Experiment with richer item-content embeddings.
+- Improve cold-start recommendation strategies.
+- Evaluate recommendation diversity and novelty.
+- Benchmark end-to-end serving latency and throughput.
+- Explore online recommendation evaluation and feedback loops.
+
+---
+
+## 12. Acknowledgements
+
+This repository builds upon the open-source foundation of:
+
+[cez0729/two-stage-recommendation-system](https://github.com/cez0729/two-stage-recommendation-system)
+
+The original project contributors are credited for their research and implementation. The original MIT license and copyright notice are preserved.
+
+## License
+
+This project retains the MIT License. See [LICENSE](LICENSE) for details.

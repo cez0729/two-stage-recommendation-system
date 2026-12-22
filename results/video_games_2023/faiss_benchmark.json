@@ -1,0 +1,29 @@
+{
+  "artifacts": {
+    "checkpoint_sha256": "7fd58b1eb8bffc1df2fbc6e59e87059cb68305e073c1bdba00eb9be82abcada4",
+    "index_path": "artifacts/video_games_2023/faiss/item_flat.index",
+    "item_ids_path": "artifacts/video_games_2023/faiss/faiss_item_ids.npy",
+    "vectors_sha256": "f570cba53dd7b82b90f6bf64c86b98b29e2cd1f77b378f9c03112c682735864a"
+  },
+  "build_seconds": 0.007946700090542436,
+  "correctness": {
+    "exact_row_match_rate": 1.0,
+    "k": 100,
+    "mean_topk_overlap": 1.0,
+    "reload_identical": true,
+    "users": 100
+  },
+  "embedding_dim": 64,
+  "index_size_bytes": 5525805,
+  "index_type": "IndexFlatIP",
+  "latency_ms": {
+    "batch_p50": 14.890599995851517,
+    "batch_p95": 15.34755997126922,
+    "batch_per_user_p95": 0.11990281227554078,
+    "batch_size": 128,
+    "single_p50": 0.39170001400634646,
+    "single_p95": 1.5664599661249627
+  },
+  "metric": "inner_product",
+  "num_items": 21585
+}

@@ -1,0 +1,190 @@
+{
+  "acceptance": {
+    "comparison_split": "validation",
+    "gap_to_itemcf": -0.006599368039745146,
+    "itemcf_recall@100": 0.17328372661943836,
+    "meets_popularity_floor": true,
+    "popularity_recall@100": 0.08016920646246369,
+    "two_tower_recall@100": 0.16668435857969321
+  },
+  "artifacts": {
+    "checkpoint": "models/video_games_2023/two_tower_v3_logq.pt",
+    "item_ids": "artifacts/video_games_2023/retrieval/tuning/two_tower_v3_logq_item_ids.npy",
+    "item_vectors": "artifacts/video_games_2023/retrieval/tuning/two_tower_v3_logq_item_vectors.npy"
+  },
+  "best_epoch": 9,
+  "config_sha256": "97b8de0b38dab51cf4e1b04d1ffa044376e3460c3d718fc171383f035ae8d16c",
+  "created_at_utc": "2026-12-19T17:43:08.670470+00:00",
+  "data_manifest_sha256": "d92bb7d287165c4ab72cdb5de4d7272e9da657e93e062570453c5e47d893aee0",
+  "device": "cpu",
+  "evaluation_only": false,
+  "run_id": "20261219T173414Z_two_tower",
+  "selected_validation_recall@100": 0.16668435857969321,
+  "splits": {
+    "validation": {
+      "catalog_size": 21585,
+      "cold_target_rate": 0.004259328061143264,
+      "confidence_intervals_95": {
+        "recall@10": {
+          "high": 0.04224828830741468,
+          "low": 0.039554031102383105
+        },
+        "recall@100": {
+          "high": 0.16929867045273606,
+          "low": 0.16404350883711055
+        },
+        "recall@20": {
+          "high": 0.06528349079135927,
+          "low": 0.06174035348442227
+        },
+        "recall@50": {
+          "high": 0.11322382039169895,
+          "low": 0.10868584470038745
+        }
+      },
+      "evaluation_mode": "full_catalog_exact_dot_product",
+      "metrics": {
+        "coverage@10": 0.15158675005791059,
+        "mrr@10": 0.015109788851230389,
+        "mrr@100": 0.018899272156443155,
+        "mrr@20": 0.016639011260901976,
+        "mrr@50": 0.018112012840747784,
+        "ndcg@10": 0.021090509696257635,
+        "ndcg@100": 0.045117723832796254,
+        "ndcg@20": 0.02675504719640078,
+        "ndcg@50": 0.03610008494084601,
+        "p50_latency_ms_batch_amortized": 0.042739062337204814,
+        "p95_latency_ms_batch_amortized": 0.06063359387553646,
+        "p95_latency_ms_single_query": 0.3861200297251343,
+        "popularity_bias_ratio": 3.953818216221046,
+        "recall@10": 0.0409081258956531,
+        "recall@100": 0.16668435857969321,
+        "recall@100_given_available": 0.16739735884759405,
+        "recall@10_given_available": 0.04108311234891995,
+        "recall@20": 0.06350512180882119,
+        "recall@20_given_available": 0.0637767679863545,
+        "recall@50": 0.11094156361127329,
+        "recall@50_given_available": 0.11141612142371707,
+        "recommended_mean_popularity": 479.1143782177167,
+        "target_mean_popularity": 121.17764449869965
+      },
+      "num_users": 75364,
+      "split": "validation",
+      "target_catalog_availability": 0.9957406719388567
+    }
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "epoch_seconds": 32.31167359999381,
+      "learning_rate": 0.001,
+      "train_loss": 6.695647388038437,
+      "validation_recall@100": 0.10843373493975904
+    },
+    {
+      "epoch": 2,
+      "epoch_seconds": 31.357847100007348,
+      "learning_rate": 0.001,
+      "train_loss": 6.253665377562928,
+      "validation_recall@100": 0.11181731330608778
+    },
+    {
+      "epoch": 3,
+      "epoch_seconds": 30.935928999911994,
+      "learning_rate": 0.001,
+      "train_loss": 6.109996739541102,
+      "validation_recall@100": 0.12196804840507404
+    },
+    {
+      "epoch": 4,
+      "epoch_seconds": 33.80810060002841,
+      "learning_rate": 0.001,
+      "train_loss": 5.9909886730211,
+      "validation_recall@100": 0.13567485802239795
+    },
+    {
+      "epoch": 5,
+      "epoch_seconds": 32.10229939990677,
+      "learning_rate": 0.001,
+      "train_loss": 5.874350738975387,
+      "validation_recall@100": 0.14179183695132955
+    },
+    {
+      "epoch": 6,
+      "epoch_seconds": 33.362478199996985,
+      "learning_rate": 0.001,
+      "train_loss": 5.757198631233349,
+      "validation_recall@100": 0.15368080250517488
+    },
+    {
+      "epoch": 7,
+      "epoch_seconds": 32.32021200004965,
+      "learning_rate": 0.001,
+      "train_loss": 5.6317688775002335,
+      "validation_recall@100": 0.1613502468021867
+    },
+    {
+      "epoch": 8,
+      "epoch_seconds": 33.32082949997857,
+      "learning_rate": 0.001,
+      "train_loss": 5.506279885933093,
+      "validation_recall@100": 0.16541054084178122
+    },
+    {
+      "epoch": 9,
+      "epoch_seconds": 32.52606179995928,
+      "learning_rate": 0.001,
+      "train_loss": 5.393489107347683,
+      "validation_recall@100": 0.16668435857969321
+    },
+    {
+      "epoch": 10,
+      "epoch_seconds": 35.45778609998524,
+      "learning_rate": 0.001,
+      "train_loss": 5.291510576247533,
+      "validation_recall@100": 0.16580860888487872
+    },
+    {
+      "epoch": 11,
+      "epoch_seconds": 32.657897300086915,
+      "learning_rate": 0.001,
+      "train_loss": 5.198922707378725,
+      "validation_recall@100": 0.1658616846239584
+    },
+    {
+      "epoch": 12,
+      "epoch_seconds": 32.8365851000417,
+      "learning_rate": 0.001,
+      "train_loss": 5.110896881924055,
+      "validation_recall@100": 0.16464094262512605
+    },
+    {
+      "epoch": 13,
+      "epoch_seconds": 33.25148450001143,
+      "learning_rate": 0.0005,
+      "train_loss": 4.995597418049692,
+      "validation_recall@100": 0.16139005360649647
+    },
+    {
+      "epoch": 14,
+      "epoch_seconds": 32.839205199969,
+      "learning_rate": 0.0005,
+      "train_loss": 4.944976829513172,
+      "validation_recall@100": 0.1604612281726023
+    },
+    {
+      "epoch": 15,
+      "epoch_seconds": 32.12273239996284,
+      "learning_rate": 0.0005,
+      "train_loss": 4.900484049165109,
+      "validation_recall@100": 0.15985085717318614
+    },
+    {
+      "epoch": 16,
+      "epoch_seconds": 33.25207460008096,
+      "learning_rate": 0.00025,
+      "train_loss": 4.840099783685993,
+      "validation_recall@100": 0.1567193885674858
+    }
+  ]
+}

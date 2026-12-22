@@ -1,25 +1,29 @@
+
 project_seed: 42
 
 dataset:
-  name: amazon_reviews_2018_5core
+  name: amazon_reviews_2023_5core
   category: Video_Games
-  review_url: https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/categoryFilesSmall/Video_Games_5.json.gz
-  metadata_url: https://mcauleylab.ucsd.edu/public_datasets/data/amazon_v2/metaFiles2/meta_Video_Games.json.gz
-  review_filename: Video_Games_5.json.gz
-  metadata_filename: meta_Video_Games.json.gz
+  review_url: https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/5core/rating_only/Video_Games.csv
+  metadata_url: https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/raw/meta_categories/meta_Video_Games.jsonl
+  review_filename: Video_Games.jsonl.gz
+  metadata_filename: meta_Video_Games_valid.jsonl.gz
+
   review_schema:
-    user_id: reviewerID
-    item_id: asin
-    timestamp: unixReviewTime
-    rating: overall
-    timestamp_unit: s
+    user_id: user_id
+    item_id: parent_asin
+    timestamp: timestamp
+    rating: rating
+    timestamp_unit: ms
+
   metadata_schema:
-    item_id: asin
+    item_id: parent_asin
     title: title
-    category: main_cat
+    category: main_category
     price: price
-    avg_rating: null
-    rating_number: null
+    avg_rating: average_rating
+    rating_number: rating_number
+
   min_rating: 3.0
   deduplicate_user_item: true
   min_user_interactions: 5
@@ -27,10 +31,10 @@ dataset:
   max_interactions: 1500000
 
 paths:
-  raw_dir: data/raw/video_games_2018
-  interim_dir: data/interim/video_games_2018
-  processed_dir: data/processed/video_games_2018
-  artifacts_dir: artifacts/video_games_2018
+  raw_dir: data/raw/video_games_2023
+  interim_dir: data/interim/video_games_2023
+  processed_dir: data/processed/video_games_2023
+  artifacts_dir: artifacts/video_games_2023
 
 split:
   same_timestamp_policy: select_one_per_target_timestamp

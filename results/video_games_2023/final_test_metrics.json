@@ -1,0 +1,54 @@
+{
+  "acceptance": {
+    "ndcg@10_delta": 0.02164189853338607,
+    "ndcg@10_not_worse": true
+  },
+  "candidate_recall@200": 0.2693328379597686,
+  "features": [
+    "two_tower_score",
+    "two_tower_rank",
+    "itemcf_score",
+    "itemcf_rank",
+    "popularity_score",
+    "popularity_rank",
+    "source_count",
+    "rrf_score",
+    "best_source_rank",
+    "user_history_length",
+    "user_mean_rating",
+    "user_rating_std",
+    "days_since_last_action",
+    "item_popularity_log",
+    "item_mean_rating",
+    "item_rating_std"
+  ],
+  "final": true,
+  "lambdarank_metrics": {
+    "candidate_recall@200": 0.2693328379597686,
+    "mrr@10": 0.041583567329944914,
+    "mrr@20": 0.04401737378357053,
+    "mrr@5": 0.03762362224227305,
+    "ndcg@10": 0.05417679479535615,
+    "ndcg@20": 0.0630991291034596,
+    "ndcg@5": 0.044496414963106704,
+    "recall@10": 0.09560267501724962,
+    "recall@20": 0.13100419298338728,
+    "recall@5": 0.06548219308953877
+  },
+  "model_path": "models/video_games_2023/ranker.txt",
+  "retrieval_order_metrics": {
+    "candidate_recall@200": 0.2693328379597686,
+    "mrr@10": 0.023840705806233112,
+    "mrr@20": 0.026121804829171907,
+    "mrr@5": 0.0208171894626966,
+    "ndcg@10": 0.03253489626197008,
+    "ndcg@20": 0.04097504612533781,
+    "ndcg@5": 0.025111504732174803,
+    "recall@10": 0.06142189904994427,
+    "recall@20": 0.09507191762645295,
+    "recall@5": 0.03825433894166976
+  },
+  "retrieved_queries": 20298,
+  "split": "test",
+  "total_queries": 75364
+}

@@ -8,5 +8,5 @@ def test_load_data_config() -> None:
 
     assert config["project_seed"] == 42
     assert config["dataset"]["category"] == "Video_Games"
-    assert config["dataset"]["review_schema"]["timestamp_unit"] == "s"
-    assert config["paths"]["raw_dir"] == "data/raw/video_games_2018"
+    assert config["dataset"]["review_schema"]["timestamp_unit"] == "ms"
+    assert config["paths"]["raw_dir"] == "data/raw/video_games_2023"
